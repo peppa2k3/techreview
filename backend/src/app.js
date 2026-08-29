@@ -5,6 +5,9 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 
 import { checkDatabaseConnection } from './config/database.js';
+import { errorHandler, notFoundHandler } from './middlewares/error.middleware.js';
+import adminCategoryRoutes from './routes/admin/category.routes.js';
+import categoryRoutes from './routes/category.routes.js';
 
 const app = express();
 
@@ -25,13 +28,10 @@ app.get('/api/v1/health', async (_request, response, next) => {
   }
 });
 
-app.use((_request, response) => {
-  response.status(404).json({ message: 'Route not found' });
-});
+app.use('/api', categoryRoutes);
+app.use('/api/admin/categories', adminCategoryRoutes);
 
-app.use((error, _request, response, _next) => {
-  console.error(error);
-  response.status(500).json({ message: 'Internal server error' });
-});
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
